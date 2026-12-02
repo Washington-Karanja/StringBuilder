@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin-auth";
 import { createServerSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 export async function submitContact(formData: FormData) {
@@ -84,6 +85,7 @@ export async function submitBooking(formData: FormData) {
 }
 
 export async function getBookings() {
+  await requireAdmin();
   if (!isSupabaseConfigured()) {
     return [];
   }
@@ -113,6 +115,7 @@ export async function getBookings() {
 }
 
 export async function updateBookingStatus(id: number, status: string) {
+  await requireAdmin();
   if (!isSupabaseConfigured()) {
     return { error: "Supabase is not configured." };
   }

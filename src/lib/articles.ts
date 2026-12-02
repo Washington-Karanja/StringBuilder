@@ -1,5 +1,6 @@
 import { createServerSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { posts as localPosts, type Post } from "@/data/content";
+import { defaultCoverFor } from "@/lib/cover-images";
 
 export type Article = {
   id: number;
@@ -15,6 +16,11 @@ export type Article = {
   created_at: string;
   updated_at: string;
 };
+
+// Older rows (e.g. the seed) use lowercase "published"; treat status case-insensitively.
+function isPublished(status: string | null | undefined): boolean {
+  return String(status || "").toLowerCase() === "published";
+}
 
 function mapSupabaseArticleToPost(article: Article): Post {
   const paragraphs = article.content
@@ -34,8 +40,8 @@ function mapSupabaseArticleToPost(article: Article): Post {
     tags: article.tags || [],
     date: article.created_at?.split("T")[0] || "",
     readingTime: article.reading_time || "3 min read",
-    cover: article.image || "/images/blog-post.jpg",
-    status: article.status as "Published" | "Draft",
+    cover: article.image || defaultCoverFor(article.slug, article.category),
+    status: isPublished(article.status) ? "Published" : "Draft",
     body: paragraphs.length > 0 ? paragraphs : [],
   };
 
@@ -56,8 +62,8 @@ export async function getArticles(): Promise<Post[]> {
     const { data, error } = await supabase
       .from("articles")
       .select("*")
-      .eq("status", "Published")
-      .order("updated_at", { ascending: false });
+      .ilike("status", "published")
+      .order("created_at", { ascending: false });
 
     if (error || !data || data.length === 0) {
       return localPosts.filter((p) => p.status === "Published");
@@ -80,7 +86,8 @@ export async function getArticleBySlug(slug: string): Promise<Post | null> {
       .from("articles")
       .select("*")
       .eq("slug", slug)
-      .single();
+      .ilike("status", "published")
+      .maybeSingle();
 
     if (error || !data) {
       return localPosts.find((p) => p.slug === slug) || null;
