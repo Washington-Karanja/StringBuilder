@@ -22,6 +22,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ArticleEditor } from "@/components/article-editor";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -80,6 +81,7 @@ export default function AdminDashboard() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [saving, setSaving] = useState(false);
+  const [editorVersion, setEditorVersion] = useState(0);
 
   const loadArticles = useCallback(async () => {
     setLoadingArticles(true);
@@ -121,6 +123,7 @@ export default function AdminDashboard() {
   const startNew = () => {
     setEditingId(null);
     setDraft(emptyDraft());
+    setEditorVersion((version) => version + 1);
   };
 
   const startEdit = (article: Article) => {
@@ -132,6 +135,7 @@ export default function AdminDashboard() {
       category: article.category,
       image: article.image ?? "",
     });
+    setEditorVersion((version) => version + 1);
     setTab("articles");
   };
 
@@ -392,13 +396,11 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="acontent">Body</Label>
-                    <Textarea
-                      id="acontent"
-                      rows={12}
-                      value={draft.content}
-                      onChange={(e) => setDraft({ ...draft, content: e.target.value })}
-                      placeholder="Write the article. Leave a blank line between paragraphs."
+                    <Label>Body</Label>
+                    <ArticleEditor
+                      key={`${editingId ?? "new"}-${editorVersion}`}
+                      initialContent={draft.content}
+                      onChange={(content) => setDraft((current) => ({ ...current, content }))}
                     />
                   </div>
                   <div className="space-y-2">

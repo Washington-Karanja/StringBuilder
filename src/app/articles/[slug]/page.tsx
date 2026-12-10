@@ -5,6 +5,7 @@ import { ArticleShare } from "@/components/article-share";
 import { PostCard } from "@/components/post-card";
 import { Button } from "@/components/ui/button";
 import { getArticleBySlug, getArticles } from "@/lib/articles";
+import { isRichArticleContent, sanitizeArticleHtml } from "@/lib/article-content";
 import { formatDate } from "@/data/content";
 
 export const metadata = {
@@ -77,6 +78,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     })
     .slice(0, 3);
 
+  const richContent =
+    post.content && isRichArticleContent(post.content) ? sanitizeArticleHtml(post.content) : null;
 
   return (
     <article className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
@@ -140,7 +143,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
       {/* Article content */}
       <div className="mt-12 space-y-6 text-base leading-relaxed text-foreground sm:text-lg">
-        {post.body.map((paragraph, index) => {
+        {richContent !== null ? (
+          <div className="article-prose" dangerouslySetInnerHTML={{ __html: richContent }} />
+        ) : post.body.map((paragraph, index) => {
           const text = paragraph.trim();
           const hasSections = hasStructuredSections(post.slug);
           const isImage = /^\/images\/.+\.(jpg|jpeg|png|webp)$/i.test(text);

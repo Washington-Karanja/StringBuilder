@@ -99,6 +99,9 @@
   --sidebar-accent-foreground: oklch(0.985 0.002 247.86);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.696 0.17 162.48);
+  --article-marker-primary: #20304a;
+  --article-marker-emerald: #087a55;
+  --article-marker-neutral: #535e6c;
 }
 
 .dark {
@@ -120,6 +123,69 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.696 0.17 162.48);
+  --article-marker-primary: #e8eef8;
+  --article-marker-emerald: #65dfad;
+  --article-marker-neutral: #cbd2de;
+}
+
+.article-prose strong,
+.article-prose b {
+  font-weight: 650;
+}
+
+.article-prose p {
+  margin: 0 0 1.25rem;
+}
+
+.article-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.article-prose ol,
+.article-prose ul {
+  margin: 1.25rem 0;
+  padding-inline-start: 1.75rem;
+}
+
+.article-prose ol {
+  list-style-type: decimal;
+}
+
+.article-prose ul {
+  list-style-type: disc;
+}
+
+.article-prose li {
+  margin: 0.45rem 0;
+  padding-inline-start: 0.25rem;
+}
+
+.article-prose li::marker {
+  font-weight: 600;
+}
+
+.article-prose ol[data-marker-color="primary"] > li::marker,
+.article-prose ul[data-marker-color="primary"] > li::marker,
+.article-marker-swatch[data-marker-color="primary"] {
+  color: var(--article-marker-primary);
+}
+
+.article-prose ol[data-marker-color="emerald"] > li::marker,
+.article-prose ul[data-marker-color="emerald"] > li::marker,
+.article-marker-swatch[data-marker-color="emerald"] {
+  color: var(--article-marker-emerald);
+}
+
+.article-prose ol[data-marker-color="neutral"] > li::marker,
+.article-prose ul[data-marker-color="neutral"] > li::marker,
+.article-marker-swatch[data-marker-color="neutral"] {
+  color: var(--article-marker-neutral);
+}
+
+.article-editor:empty::before {
+  color: var(--muted-foreground);
+  content: "Write your article…";
+  pointer-events: none;
 }
 
 @layer base {
